@@ -1,8 +1,8 @@
 {
-    "version":  "0.2.128",
-    "revision":  1,
-    "versionCode":  32801,
-    "sha256":  "94699d6968e8f69e57d69b55a416b78a7cb5d96a80ad6825c7e0d91a47ee799b",
-    "size":  8071790,
-    "url":  "https://github.com/drnaghiyev/RADAZ-D-COM/releases/download/v0.2.128/RADAZ-Tablet-0.2.128-1.apk"
+  "version": "0.2.128",
+  "revision": 2,
+  "versionCode": 32802,
+  "sha256": "ea266c334ff2e488d69e171dc11bf8ab7ff2f903addd539974fa21f6d81199b6",
+  "size": 8075952,
+  "url": "https://github.com/drnaghiyev/RADAZ-D-COM/releases/download/v0.2.128/RADAZ-Tablet-0.2.128-2.apk"
 }
