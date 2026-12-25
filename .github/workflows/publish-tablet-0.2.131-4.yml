@@ -1,0 +1,80 @@
+name: Publish signed RADAZ Tablet 0.2.131-4
+on:
+  push:
+    branches: ['publish/tablet-0.2.131-4']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'drnaghiyev/RADAZ-D-COM'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: drnaghiyev/RADAZ-D-COM
+    steps:
+      - name: Verify the signed package, upload it, then enable the update
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v0.2.131
+          apk=RADAZ-Tablet-0.2.131-4.apk
+          feed=RADAZ-Tablet-update.json
+          base="https://github.com/$GH_REPO/releases/download/$tag"
+          api="repos/$GH_REPO"
+          old=RADAZ-Tablet-update-0.2.131-3.json
+          draft=RADAZ-Tablet-update-0.2.131-4.json
+          rel="$api/releases/492404151"
+          a="$api/releases/assets"
+          prev=c1859af10db3785acb6a2bcf880b632839eed697a71c0bfa26a8988d65361948
+          next=cd00dce61a9362447962265aba12b596c810d7ea4a9aa09139dd2034c4fafdeb
+          expected=ba33e4fd6ad4c108dcb2ff6f19bb0cd18cda4ecccc877cfda6209aed648778d1
+          current() {
+            gh api "$api/releases/latest" > release.json
+            jq -e '.id==492404151 and .tag_name=="v0.2.131" and .draft==false and .prerelease==false and .immutable!=true' release.json >/dev/null
+            jq -e 'any(.assets[]; .id==939538953 and .name=="RADAZ-Tablet-0.2.131-3.apk" and .digest=="sha256:f59a8726f83e693ad185a543eb92616600e548567a838cc33c47d7796d431f0d")' release.json >/dev/null
+          }
+          verify_public() {
+            for i in {1..12}; do
+              if curl -fsSL --max-time 50 "$1" -o check.tmp && cmp -s "$2" check.tmp; then return 0; fi
+              sleep 10
+            done
+            return 1
+          }
+          current
+          gh api "$api/git/blobs/b15836978c65a41cc23fb858a25efe3312eff4b1" --jq .content | base64 --decode > "$apk"
+          gh api "$api/git/blobs/1549becc683abfaa64e6b2608d15571c77693bc8" --jq .content | base64 --decode > "$draft"
+          echo "$expected  $apk" | sha256sum -c -
+          echo "$next  $draft" | sha256sum -c -
+          jq -e --arg url "$base/$apk" --arg hash "$expected" '.versionCode==33104 and .version=="0.2.131" and .revision==4 and .size==8113665 and .sha256==$hash and .url==$url' "$draft" >/dev/null
+          for file in "$apk" "$draft"; do
+            if ! jq -e --arg n "$file" 'any(.assets[]; .name==$n)' release.json >/dev/null; then
+              gh release upload "$tag" "$file"
+            fi
+            verify_public "$base/$file" "$file"
+          done
+          current
+          jq -e --arg n "$feed" --arg h "sha256:$prev" --arg o "$old" 'any(.assets[]; .name==$n and .id==939540190 and .digest==$h) and all(.assets[]; .name!=$o)' release.json >/dev/null
+          id=$(jq -er --arg n "$draft" --arg h "sha256:$next" '.assets[]|select(.name==$n and .digest==$h and .size==275)|.id' release.json)
+          gh api "$a/939540190" -X PATCH -f name="$old" | jq -e --arg n "$old" '.name==$n' >/dev/null
+          if ! gh api "$a/$id" -X PATCH -f name="$feed" | jq -e --arg n "$feed" --arg h "sha256:$next" '.name==$n and .digest==$h' >/dev/null; then
+            if gh api "$rel" | jq -e --arg n "$feed" 'all(.assets[]; .name!=$n)' >/dev/null; then
+              gh api "$a/939540190" -X PATCH -f name="$feed" >/dev/null
+            fi
+            exit 1
+          fi
+          verify_public "$base/$feed" "$draft"
+          verify_public "https://github.com/$GH_REPO/releases/latest/download/$feed" "$draft"
+          echo "Public Android update verified"
+          # Keep every existing release note except the tablet instructions and revision link.
+          gh api "$rel" > current.json
+          python3 - <<'PY'
+          import json
+          data=json.load(open("current.json"))
+          prev=data["body"]
+          old='İlk istifadədə [Ian Pan modelinin](https://huggingface.co/ianpan/bone-age/tree/main) icazəli `model.safetensors` faylını seçin (337 MB).'
+          new='İlk istifadədə [Ian Pan modeli](https://huggingface.co/ianpan/bone-age) avtomatik endirilir (337 MB), yoxlanılır və cihazda saxlanır. Fayl seçməyə ehtiyac yoxdur. İlk endirmə bitənə qədər pəncərəni açıq saxlayın.'
+          assert prev.count(old)==1 and prev.count('0.2.131-3')==3
+          json.dump({'body':prev.replace(old,new).replace('0.2.131-3','0.2.131-4')},open('tablet-notes.json','w'))
+          PY
+          gh api "$rel" -X PATCH --input tablet-notes.json --jq '.tag_name'
