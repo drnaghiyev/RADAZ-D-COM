@@ -1,0 +1,75 @@
+name: Publish optional RADAZ Windows bone age preview
+on:
+  push:
+    branches: ['publish/bone-preview-0.2.133']
+permissions:
+  contents: write
+jobs:
+  stage:
+    if: github.repository == 'drnaghiyev/RADAZ-D-COM'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_REPO: drnaghiyev/RADAZ-D-COM
+    steps:
+      - name: Verify the published base release and pinned build inputs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GH_REPO"
+          gh api "$api/releases/497122892" | jq -e '.draft==false and .prerelease and .tag_name=="v0.2.132-bone-preview" and any(.assets[]; .name=="RADAZ-0.2.132-Windows-x64.zip" and .digest=="sha256:8a5fa10e5b753e9917ed47d2fadf0a02ad9aaaf8fa580a63ec218a16b289c89d")' >/dev/null
+          gh api "$api/releases/latest" | jq -e '.id==492404151 and .tag_name=="v0.2.131"' >/dev/null
+          gh api "$api/git/blobs/54b750fa715a2faca2901a794f158a9b81715f8b" --jq .content | base64 -d > changes.zip
+          echo 'ab03a9e1a36480b44ba6149d229a9eecd45f60a06562275d86351f618abe17ed  changes.zip' | sha256sum -c -
+          gh api "$api/git/blobs/6fbc6868def747a3b4e07384cc43f5fb9a2ff5ca" --jq .content | base64 -d > verify.py
+          test "$(git hash-object --no-filters verify.py)" = 6fbc6868def747a3b4e07384cc43f5fb9a2ff5ca
+      - name: Reproduce the tested portable build without executing the application
+        shell: bash
+        run: |
+          set -euo pipefail
+          zip=RADAZ-0.2.133-Windows-x64.zip
+          curl -fsSL --retry 3 --max-time 180 "https://github.com/$GH_REPO/releases/download/v0.2.132-bone-preview/RADAZ-0.2.132-Windows-x64.zip" -o base.zip
+          python3 -I verify.py base.zip changes.zip "$zip"
+          echo "6cc0a09dbfc8a37d565b5b0f72f7e931df88c5efc1c514d8c2463a9b2772d18e  $zip" > "$zip.sha256"
+          sha256sum -c "$zip.sha256"
+      - name: Publish only the verified optional bone age preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="repos/$GH_REPO"
+          zip=RADAZ-0.2.133-Windows-x64.zip
+          tag=v0.2.133-bone-preview
+          cat > notes.md <<'END_NOTES'
+          **Windows 10/11 x64 üçün ayrıca tədqiqat buraxılışı.** Bu ZIP avtomatik yeniləmə kanalını dəyişmir.
+          
+          1. Aşağıda **Assets** bölməsindən `RADAZ-0.2.133-Windows-x64.zip` faylını endirib SHA-256 dəyərini yoxlayın.
+          2. İşinizi saxlayın və açıq RADAZ pəncərələrini bağlayın. ZIP-i **yeni, boş qovluğa** çıxarın. Cari RADAZ qovluğunun üzərinə yazmayın.
+          3. Yeni qovluqda `START-RADAZ.cmd` faylını açın. Proqram işləyən müddətdə terminalı bağlamayın.
+          4. Viewer-də uşağın sol əl və bilək PA rentgenini açın. **Yaşı təyin et** düyməsini basın. İlk istifadədə [Ian Pan modeli](https://huggingface.co/ianpan/bone-age) avtomatik endirilir (337 MB), yoxlanılır və cihazda saxlanır. Fayl seçməyə ehtiyac yoxdur. Endirmə bitənə qədər pəncərəni açıq saxlayın. Model artıq saxlanıbsa, yeni endirmə tələb olunmur.
+          
+          - Hesablama aktiv kadrın pikselləri və cins əsasında həmin kompüterdə aparılır.
+          - Doğum və müayinə tarixlərini DICOM-dan yoxlayın və ya əl ilə daxil edin. Təxmini sümük yaşı və tarixlər olduqda təqvim yaşı ilə fərq göstərilir.
+          - Bu funksiya görüntünü serverə və ya təlimə göndərmir.
+          
+          **Yalnız qeyri-kommersiya tədqiqatı üçün. Klinik istifadə üçün təsdiqlənməyib.** [Model haqqında məlumat](https://huggingface.co/ianpan/bone-age) · [Baza modelinin istifadə şərtləri](https://huggingface.co/timm/convnextv2_tiny.fcmae_ft_in22k_in1k)
+          
+          `RADAZ-0.2.133-Windows-x64.zip` · SHA-256 `6cc0a09dbfc8a37d565b5b0f72f7e931df88c5efc1c514d8c2463a9b2772d18e`
+          END_NOTES
+          gh api "$api/releases/latest" | jq -e '.id==492404151 and .tag_name=="v0.2.131"' >/dev/null
+          gh api "$api/releases?per_page=50" | jq -e --arg tag "$tag" 'all(.[]; .tag_name!=$tag)' >/dev/null
+          gh release create "$tag" --target main --draft --prerelease --title "RADAZ 0.2.133 · Sümük yaşı modelinin avtomatik endirilməsi — Windows x64" --notes-file notes.md
+          id=$(gh api "$api/releases?per_page=50" | jq -er --arg tag "$tag" '.[]|select(.draft and .prerelease and .tag_name==$tag and (.assets|length)==0)|.id')
+          rel="$api/releases/$id"
+          gh release upload "$tag" "$zip" "$zip.sha256"
+          gh api "$rel" | jq -e --arg tag "$tag" --arg n "$zip" '.tag_name==$tag and .draft and .prerelease and (.assets|length)==2 and any(.assets[]; .name==$n and .size==252404819 and .digest=="sha256:6cc0a09dbfc8a37d565b5b0f72f7e931df88c5efc1c514d8c2463a9b2772d18e")' >/dev/null
+          gh api "$rel" -X PATCH -F draft=false -F prerelease=true -f make_latest=false | jq -e --arg tag "$tag" '.tag_name==$tag and .draft==false and .prerelease' >/dev/null
+          gh api "$api/releases/latest" | jq -e '.id==492404151' >/dev/null
+          for i in {1..5}; do
+            if curl -fsSL --max-time 120 "https://github.com/$GH_REPO/releases/download/$tag/$zip" -o public.zip && cmp -s public.zip "$zip"; then echo "Verified Windows preview download"; exit 0; fi
+            sleep 6
+          done
+          exit 1
