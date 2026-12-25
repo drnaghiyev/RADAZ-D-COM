@@ -1,0 +1,68 @@
+name: Verify fixed numeric bone age model download
+on:
+  push:
+    branches: ['verify/bone-auto-0.2.133']
+permissions: {}
+jobs:
+  check:
+    if: github.repository == 'drnaghiyev/RADAZ-D-COM'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify official source and size without keeping or redistributing weights
+        run: |
+          python3 -I - <<'PY'
+          """Optional release test: direct anonymous model GET. Never writes the model to disk."""
+          import hashlib
+          import sys
+          import urllib.request
+          import urllib.parse
+          import urllib.error
+          
+          URL = 'https://huggingface.co/ianpan/bone-age/resolve/5464776b6484626e1fd85137a0016a71df9bd85b/model.safetensors'
+          SIZE = 336662916
+          EXPECTED = '2ac6cd24258802e23a9233f824f4670de4aece4523681511a03d0841a06cc2fc'
+          ORIGIN = 'http://localhost:5173'
+          
+          def require(condition, message):
+              if not condition:
+                  raise SystemExit(message)
+          
+          def report(code, url, headers):
+              hostname = urllib.parse.urlsplit(url).hostname
+              print(hostname, code, 'CORS', headers.get('Access-Control-Allow-Origin', 'absent'), flush=True)
+          
+          class HfRedirects(urllib.request.HTTPRedirectHandler):
+              max_redirections = 5
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  report(code, req.full_url, headers)
+                  src, dst = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
+                  host = dst.hostname or ''
+                  require(dst.scheme == 'https' and dst.port in (None,443) and dst.username is None
+                          and (host == 'huggingface.co' or host.endswith(('.hf.co','.huggingface.co'))),
+                          'Unexpected redirect')
+                  target = super().redirect_request(req, fp, code, msg, headers, newurl)
+                  return target
+          
+          def main():
+              op = urllib.request.build_opener(HfRedirects())
+              request = urllib.request.Request(URL)
+              sha = hashlib.sha256()
+              count = 0
+              with op.open(request, timeout=90) as response:
+                  report(response.status, response.geturl(), response.headers)
+                  require(response.status == 200,'Unexpected status')
+                  while block := response.read(1024*1024):
+                      count += len(block)
+                      require(count <= SIZE, 'Oversized response')
+                      sha.update(block)
+              require(count == SIZE and sha.hexdigest() == EXPECTED, 'Bad length or SHA256 digest')
+              print('Verified', count, sha.hexdigest())
+          if __name__ == '__main__':
+              try:
+                  main()
+              except urllib.error.HTTPError as e:
+                  sys.exit('Model source HTTP '+str(e.code))
+              except (OSError, ValueError) as e:
+                  sys.exit('Download failed: '+type(e).__name__)
+          PY
