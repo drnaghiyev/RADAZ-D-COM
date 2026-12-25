@@ -1,0 +1,47 @@
+name: Stage optional RADAZ Windows bone age preview
+on:
+  push:
+    branches: ['publish/bone-preview-0.2.132']
+permissions:
+  contents: write
+jobs:
+  stage:
+    if: github.repository == 'drnaghiyev/RADAZ-D-COM'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_REPO: drnaghiyev/RADAZ-D-COM
+    steps:
+      - name: Verify the existing preview draft and pinned build inputs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GH_REPO"
+          gh api "$api/releases/497122892" | jq -e '.draft and .prerelease and .tag_name=="v0.2.132-bone-preview" and (.assets|length)==0' >/dev/null
+          gh api "$api/releases/latest" | jq -e '.id==492404151 and .tag_name=="v0.2.131"' >/dev/null
+          gh api "$api/git/blobs/aeec7cdb54032233472cc408f3e16371232e2347" --jq .content | base64 -d > changes.zip
+          echo '0aaa9d69a371457608061a3e0189647a794bdd8524f486fa0bd95eb5fbed0b52  changes.zip' | sha256sum -c -
+          gh api "$api/git/blobs/4631443b9645dc50796c94442f565641a397fc4b" --jq .content | base64 -d > verify.py
+          test "$(git hash-object --no-filters verify.py)" = 4631443b9645dc50796c94442f565641a397fc4b
+      - name: Reproduce the tested portable build without executing the application
+        shell: bash
+        run: |
+          set -euo pipefail
+          zip=RADAZ-0.2.132-Windows-x64.zip
+          curl -fsSL --retry 3 --max-time 180 "https://github.com/$GH_REPO/releases/download/v0.2.131/RADAZ-0.2.131-Windows-x64.zip" -o base.zip
+          python3 -I verify.py base.zip changes.zip "$zip"
+          echo "8a5fa10e5b753e9917ed47d2fadf0a02ad9aaaf8fa580a63ec218a16b289c89d  $zip" > "$zip.sha256"
+          sha256sum -c "$zip.sha256"
+      - name: Attach the verified Windows ZIP and checksum to the preview draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          zip=RADAZ-0.2.132-Windows-x64.zip
+          rel="repos/$GH_REPO/releases/497122892"
+          gh api "$rel" | jq -e '.draft and .prerelease and .tag_name=="v0.2.132-bone-preview" and (.assets|length)==0' >/dev/null
+          gh release upload v0.2.132-bone-preview "$zip" "$zip.sha256"
+          gh api "$rel" | jq -e --arg n "$zip" '.draft and .prerelease and (.assets|length)==2 and any(.assets[]; .name==$n and .digest=="sha256:8a5fa10e5b753e9917ed47d2fadf0a02ad9aaaf8fa580a63ec218a16b289c89d")' >/dev/null
