@@ -11,7 +11,7 @@ RADAZ Windows kompüterlərində və Android planşetlərində DICOM görüntül
 | Hansı cihaz üçün? | Versiya | Yükləmə |
 | --- | --- | --- |
 | Həkim kompüteri · Windows 10/11, 64 bit | [0.2.137](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.137) | [Windows üçün Setup](https://radaz.space/download) |
-| Planşet · Android 8 və daha yeni | [0.2.131-tablet.4](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.131) | [Android üçün APK](https://radaz.space/download/android) |
+| Planşet · Android 8 və daha yeni | [0.2.137-tablet.1](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.137) | [Android üçün APK](https://radaz.space/download/android) |
 | Klinikanın Windows serveri | [0.2.137](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.137) | [RADAZ Server üçün ayrıca Setup](https://github.com/drnaghiyev/RADAZ-D-COM/releases/download/v0.2.137/RADAZ-Server-Setup-v0.2.137.exe) |
 
 Həkim kompüterində Viewer quraşdırmaq kifayətdir. RADAZ Server klinikada ortaq arxiv saxlayan kompüter üçündür. Windows və planşet yenilənmələri ayrı yayımlanır. RADAZ ilkin sınaq mərhələsindədir (`preview`).
@@ -27,13 +27,13 @@ Həkim kompüterində Viewer quraşdırmaq kifayətdir. RADAZ Server klinikada o
 ### Windows və Android-də yaşı necə təyin etmək olar?
 
 1. 18 yaşdan kiçik uşağın sol əlinin və biləyinin ağ-qara PA rentgenini açın. Dəstəklənən DICOM növləri `CR`, `DX` və `RG`-dir.
-2. **Yaşı təyin et** düyməsini basın. Windows-da əl-bilək işarəli düymə aktiv kadrın sağ yuxarı küncündə panel açır.
+2. Əl-bilək işarəli **Yaşı təyin et** düyməsini basın. Aktiv kadrın sağ yuxarı küncündə panel açılır.
 3. Cinsi yoxlayın. Doğum və müayinə tarixləri DICOM-dan oxunur. Çatışmayan tarixləri özünüz daxil edə bilərsiniz. Barmaqların və biləyin tam göründüyünü, görüntünün sol əlin PA rentgeni olduğunu təsdiqləyin.
 4. Paneldə **Yaşı təyin et** düyməsini basın. Model sümük yaşını təxmin edir. Təqvim yaşı məlumdursa, panel iki yaş arasındakı fərqi ayla göstərir.
 
 İlk istifadədə RADAZ [Ian Pan modelini](https://huggingface.co/ianpan/bone-age) avtomatik endirir və yoxlayır. Təxminən **337 MB** internet trafiki tələb olunur. Endirmə tamamlananadək pəncərəni açıq saxlayın. Model cihazda saxlandıqdan sonra hesablama internetsiz də işləyir. Modelin endirilməsi zamanı rentgen və pasiyent məlumatları göndərilmir.
 
-### Windows-da həkim yoxlaması
+### Windows və Android-də həkim yoxlaması
 
 Əl rentgenində **nahiyə səhv qeyd edilə bilər**. Məsələn, DICOM-da `Body Part Examined` sahəsinə `CHEST` yazıla bilər. Xəbərdarlıq çıxanda həkim görüntünü yoxlayıb yalnız həmin kadr üçün təsdiq verə bilər. Tərəf, proyeksiya, format və yaş yoxlamaları qüvvədə qalır. Orijinal DICOM faylı dəyişmir.
 
@@ -41,9 +41,9 @@ Təsdiqdən sonra **Atlasla müqayisə** düyməsi ayrıca pəncərə açır. Re
 
 **Etalon** bölməsində izahları oxuyun. **Nəticə** bölməsində təxminlə razısınızsa **Uyğundur** seçin. Dəyişmək üçün **Seçilmiş etalonun yaşını götür** düyməsindən istifadə edin və ya yekun yaşı özünüz ayla yazın.
 
-Təlim üçün nümunə saxlamaq istəsəniz, **Təsdiqlə və təlimə göndər** düyməsini basın. Görüntünün aydın olduğunu, üzərində şəxsi məlumat olmadığını və onu təlimdə istifadə etməyə icazəniz olduğunu təsdiqləyin. **Təlimə göndər** düyməsi seçilmiş görüntünü və yekun yaşı yalnız həmin kompüterin yerli təlim bazasına yazır. Model avtomatik yenidən öyrədilmir. Atlasın etalonları təlim bazasına əlavə edilmir.
+Təlim üçün nümunə saxlamaq istəsəniz, **Təsdiqlə və təlimə göndər** düyməsini basın. Görüntünün aydın olduğunu, üzərində şəxsi məlumat olmadığını və onu təlimdə istifadə etməyə icazəniz olduğunu təsdiqləyin. **Təlimə göndər** düyməsi seçilmiş görüntünü və yekun yaşı yalnız həmin cihazın yerli təlim bazasına yazır. Model avtomatik yenidən öyrədilmir. Atlasın etalonları təlim bazasına əlavə edilmir.
 
-Planşetdə yerli hesablama mövcuddur. Yalnız Windows-da səhv nahiyə etiketi olduqda həkim təsdiqi ilə davam etmək, Gaskin atlasını açmaq və təlim nümunəsi saxlamaq mümkündür. Planşetdə **Yardım → Sümük yaşı · Ekspert pilotu** dəvətli həkimlər üçün ayrıca tədqiqat portalını açır.
+Planşetdə nahiyə xəbərdarlığı çıxarsa, modelin avtomatik endirilməsi həkim təsdiqindən sonra başlayır. **Yardım → Sümük yaşı · Ekspert pilotu** dəvətli həkimlər üçün ayrıca tədqiqat portalını açır.
 
 *Atlas mənbəyi* — C. M. Gaskin, S. L. Kahn, J. C. Bertozzi və P. M. Bunch. *Skeletal Development of the Hand and Wrist. A Radiographic Atlas and Digital Bone Age Companion.* Oxford University Press, 2011.
 
@@ -82,7 +82,7 @@ Hər versiya nömrəsi həmin buraxılışın tam qeydlərini açır. 0.2.4–0.
 
 | Buraxılış | Nə dəyişdi? |
 | --- | --- |
-| [0.2.137](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.137) | Əvvəlki Windows versiyaları yenilənməni tanısın deyə imzalı fayl siyahısının ölçüsü azaldıldı. Gaskin atlası tam saxlanıldı. |
+| [0.2.137](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.137) | Əvvəlki Windows versiyaları yenilənməni tanısın deyə imzalı fayl siyahısının ölçüsü azaldıldı. Gaskin atlası tam saxlanıldı. Android 0.2.137-tablet.1-də modelin avtomatik endirilməsi düzəldildi. Həkim təsdiqi, sağ yuxarı panel, Atlasla müqayisə, yaş düzəlişi və yerli təlim bazası əlavə edildi. |
 | [0.2.136](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.136) | Windows-da əl-bilək işarəsi, sağ yuxarı panel, ayrıca Atlas pəncərəsi, yekun yaşın düzəldilməsi və yerli təlim nümunələri əlavə edildi. |
 | [0.2.135](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.135) | Əl rentgenində DICOM nahiyəsi səhv olduqda həkim seçilmiş kadrı təsdiqləyib davam edə bilir. |
 | [0.2.134](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.134) | Sümük yaşı modeli Windows-da ilk istifadədə avtomatik endirilir, yoxlanılır və oflayn istifadə üçün saxlanılır. |
