@@ -11,7 +11,7 @@ RADAZ Windows kompüterlərində və Android planşetlərində DICOM görüntül
 | Hansı cihaz üçün? | Versiya | Yükləmə |
 | --- | --- | --- |
 | Həkim kompüteri · Windows 10/11, 64 bit | [0.2.138](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.138) | [Windows üçün Setup](https://radaz.space/download) |
-| Planşet · Android 8 və daha yeni | [0.2.138-tablet.1](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.138) | [Android üçün APK](https://radaz.space/download/android) |
+| Planşet · Android 8 və daha yeni | [0.2.138-tablet.2](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.138) | [Android üçün APK](https://radaz.space/download/android) |
 | Klinikanın Windows serveri | [0.2.138](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.138) | [RADAZ Server üçün ayrıca Setup](https://github.com/drnaghiyev/RADAZ-D-COM/releases/download/v0.2.138/RADAZ-Server-Setup-v0.2.138.exe) |
 
 Həkim kompüterində Viewer quraşdırmaq kifayətdir. RADAZ Server klinikada ortaq arxiv saxlayan kompüter üçündür. Windows və planşet yenilənmələri ayrı yayımlanır. RADAZ ilkin sınaq mərhələsindədir (`preview`).
@@ -30,6 +30,7 @@ Həkim kompüterində Viewer quraşdırmaq kifayətdir. RADAZ Server klinikada o
 
 - Əsas alət panellərində çərçivəsiz ikonlar funksiyalarına görə yığcam qruplaşdırılıb. Firuzəyi xətt seçilmiş aləti göstərir.
 - **Aİ** menyusundan **Yaşı təyin et**, **Aİ asistent**, **Anatomiya AI**, **Spine AI** və **Seqmentasiya AI** alətlərinə keçə bilərsiniz. Əlçatanlıq cihaza, seçilmiş görüntüyə və modul icazəsinə bağlıdır.
+- **Android planşetində Viewer lisenziyası** üçün internetə qoşulun. **Yardım → Lisenziya açarını daxil et → Aktivləşdir** seçin. Açılan Android pəncərəsində Viewer açarını daxil edib **Aktivləşdir** düyməsinə toxunun. Əvvəl qeydiyyata alınmış planşetdə yenilənmə zamanı lisenziya avtomatik yoxlanır və əlavə cihaz yeri tutulmur.
 - **Yardım → Aİ modulları · Ödəniş və aktivasiya** bölməsində bu cihazın özəl paketlərini yoxlayın. Administrator paketi klinika üçün yayımlayır və cihazlara ayrıca icazə verir. Qıfıl bağlı girişi, yaşıl işarə təsdiqlənmiş icazəni göstərir. Ümumi quraşdırma paketində Spine AI modelləri yoxdur.
 - **RADAZ Voice** üçün alətlər panelindəki ayrıca mikrofon düyməsinə basın. Voice paketinin seçimi və aktivasiyası [radaz.space](https://radaz.space/voice/) üzərindən aparılır.
 - Eyni görüntüdə çəkdiyiniz ölçülər rənglərinə görə fərqlənir. **Cobb** alətində hər xəttin ortasından ona perpendikulyar qırıq xətt çıxır. Bucağın qiyməti bu xətlərin kəsişməsində görünür. **Deviation** aləti miqyas məlum olduqda yerdəyişməni millimetrlə göstərir.
@@ -96,7 +97,7 @@ Hər versiya nömrəsi həmin buraxılışın tam qeydlərini açır. 0.2.4–0.
 
 | Buraxılış | Nə dəyişdi? |
 | --- | --- |
-| [0.2.138](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.138) | Yardıma 55 mövzu üzrə animasiyalı təlimat əlavə edildi. Planşetdə sümük yaşı, Atlas, çap önbaxışı və Stitch üçün toxunma jestləri genişləndirildi. Əsas alət panelləri yığcamlaşdırıldı. Çərçivəsiz ikonlar qruplaşdırıldı, seçilmiş alət firuzəyi xətlə göstərilir. Windows və Android 0.2.138-tablet.1 üçün Aİ menyusu və hər cihaz üzrə özəl paketlərin aktivasiya bölməsi əlavə edildi. RADAZ Voice ayrıca mikrofon düyməsindən açılır. Ölçülər fərqli rənglərdə göstərilir. Cobb bucağı qırıq xətlərin kəsişməsində, Deviation isə miqyas məlum olduqda millimetrlə göstərilir. |
+| [0.2.138](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.138) | Android 0.2.138-tablet.2 versiyasında Yardım menyusundan Viewer lisenziyasının aktivləşdirilməsi düzəldildi. Yardıma 55 mövzu üzrə animasiyalı təlimat əlavə edildi. Planşetdə sümük yaşı, Atlas, çap önbaxışı və Stitch üçün toxunma jestləri genişləndirildi. Əsas alət panelləri yığcamlaşdırıldı. Çərçivəsiz ikonlar qruplaşdırıldı, seçilmiş alət firuzəyi xətlə göstərilir. Windows və Android 0.2.138-tablet.1 üçün Aİ menyusu və hər cihaz üzrə özəl paketlərin aktivasiya bölməsi əlavə edildi. RADAZ Voice ayrıca mikrofon düyməsindən açılır. Ölçülər fərqli rənglərdə göstərilir. Cobb bucağı qırıq xətlərin kəsişməsində, Deviation isə miqyas məlum olduqda millimetrlə göstərilir. |
 | [0.2.137](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.137) | Əvvəlki Windows versiyaları yenilənməni tanısın deyə imzalı fayl siyahısının ölçüsü azaldıldı. Gaskin atlası tam saxlanıldı. Android 0.2.137-tablet.1-də modelin avtomatik endirilməsi düzəldildi. Həkim təsdiqi, sağ yuxarı panel, Atlasla müqayisə, yaş düzəlişi və yerli təlim bazası əlavə edildi. |
 | [0.2.136](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.136) | Windows-da əl-bilək işarəsi, sağ yuxarı panel, ayrıca Atlas pəncərəsi, yekun yaşın düzəldilməsi və yerli təlim nümunələri əlavə edildi. |
 | [0.2.135](https://github.com/drnaghiyev/RADAZ-D-COM/releases/tag/v0.2.135) | Əl rentgenində DICOM nahiyəsi səhv olduqda həkim seçilmiş kadrı təsdiqləyib davam edə bilir. |
@@ -142,7 +143,7 @@ Hər versiya nömrəsi həmin buraxılışın tam qeydlərini açır. 0.2.4–0.
 ## Quraşdırma və dəstək
 
 - Windows-da endirdiyiniz `RADAZ-Setup-v0.2.138.exe` faylını açın. Tələb olunan komponentlər paketə daxildir. Proqramı iş masasındakı **RADAZ** qısayolundan başladın.
-- Android-də `RADAZ-Tablet-0.2.138-1.apk` faylını açın. İlk dəfə **Quraşdır**, mövcud tətbiq üçün **Yenilə** seçin. Planşetdə Android System WebView yenilənmiş olmalıdır.
+- Android-də `RADAZ-Tablet-0.2.138-2.apk` faylını açın. İlk dəfə **Quraşdır**, mövcud tətbiq üçün **Yenilə** seçin. Planşetdə Android System WebView yenilənmiş olmalıdır.
 - GitHub-da quraşdırıcılar müvafiq buraxılışın **Assets** bölməsindədir. **Source code (zip)** və **Source code (tar.gz)** arxivlərində quraşdırıcı yoxdur.
 - Windows-da əsas Viewer-in standart demo müddəti altı təqvim ayıdır. Qalan müddəti **Yardım → Lisenziya** bölməsində yoxlayın.
 - Problem bildirərkən RADAZ versiyasını, əməliyyat sistemini və xəta mətnini yazın. Açıq GitHub səhifəsinə pasiyentin DICOM fayllarını, şəxsi məlumatlarını və ya onları göstərən ekran şəkillərini yerləşdirməyin.
